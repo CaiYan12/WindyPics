@@ -16,6 +16,9 @@
 #include <QListView>
 #include <QEvent>
 #include <QMouseEvent>
+#include <QPixmapCache>
+
+#include "Utils/ImageUtils.h"
 
 // ═════════════════════════════════════════════════════════
 //  SpinEdit 实现 — 扁平化数字输入控件
@@ -570,6 +573,13 @@ QWidget *SettingsDialog::createPageCache()
     layout->addWidget(grp);
     layout->addStretch();
 
+    // ── 清除缓存按钮 ────────────────────────────────────
+    auto *btnClearCache = new QPushButton("清除所有缓存", page);
+    btnClearCache->setToolTip("清除内存缩略图缓存和磁盘缓存文件");
+    btnClearCache->setCursor(Qt::PointingHandCursor);
+    connect(btnClearCache, &QPushButton::clicked, this, &SettingsDialog::onClearCache);
+    layout->addWidget(btnClearCache);
+
     return page;
 }
 
@@ -641,6 +651,27 @@ void SettingsDialog::onCachePathBrowse()
     if (!dir.isEmpty()) {
         m_editCachePath->setText(QDir::toNativeSeparators(dir));
     }
+}
+
+void SettingsDialog::onClearCache()
+{
+    // 清除内存缓存
+    QPixmapCache::clear();
+
+    // 清除磁盘缓存
+    QString cacheDir = ImageUtils::thumbnailCachePath();
+    QDir dir(cacheDir);
+    if (dir.exists()) {
+        QFileInfoList files = dir.entryInfoList(QDir::Files);
+        for (const auto &fi : files) {
+            QFile::remove(fi.absoluteFilePath());
+        }
+    }
+
+    QMessageBox::information(this, "缓存已清除",
+        QString("已清除所有缩略图缓存。\n\n内存缓存: 已清空\n磁盘缓存: %1 个文件已删除")
+            .arg(QDir(cacheDir).entryInfoList(QDir::Files).size() > 0
+                ? "部分" : "全部"));
 }
 
 // ═════════════════════════════════════════════════════════

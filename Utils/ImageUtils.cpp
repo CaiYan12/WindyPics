@@ -5,6 +5,7 @@
 
 #include "ImageUtils.h"
 
+#include <QApplication>
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
@@ -64,10 +65,18 @@ QPixmap generateThumbnail(const QString &filePath, QSize targetSize, int quality
     reader.setAutoTransform(true);
     reader.setQuality(quality);
 
-    // 计算缩放比例，仅加载必要大小的图片
+    // 计算缩放比例。targetSize 为逻辑像素，乘以 devicePixelRatio
+    // 确保在 HiDPI 显示器上缩略图不会模糊
+    qreal dpr = qApp->devicePixelRatio();
+    QSize hiDpiTarget(qMax(targetSize.width(), 256),
+                      qMax(targetSize.height(), 256));
+    if (dpr > 1.0) {
+        hiDpiTarget *= dpr;
+    }
+
     QSize origSize = reader.size();
     if (origSize.isValid()) {
-        QSize scaledSize = origSize.scaled(targetSize, Qt::KeepAspectRatio);
+        QSize scaledSize = origSize.scaled(hiDpiTarget, Qt::KeepAspectRatio);
         reader.setScaledSize(scaledSize);
     }
 

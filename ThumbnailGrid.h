@@ -30,6 +30,7 @@
 #include <QHash>
 #include <QCache>
 #include <QFileInfo>
+#include <QProgressBar>
 #include "SettingsDialog.h"  // for ComboEdit
 
 // 自定义数据角色
@@ -227,6 +228,7 @@ private:
     QSlider         *m_sizeSlider;
     ComboEdit       *m_sortCombo;
     QListView       *m_listView;
+    QProgressBar    *m_progressBar;
     ThumbnailListModel *m_model;
     ThumbnailDelegate   *m_delegate;
 

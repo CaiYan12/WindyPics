@@ -197,8 +197,12 @@ void ThumbnailListModel::signalFullReset()
 
 void ThumbnailGrid::onThumbnailReady(const QString &path, const QPixmap &thumb)
 {
-    m_model->setThumbnailNoSignal(path, thumb);
-    m_listView->viewport()->update();
+    if (!thumb.isNull()) {
+        m_model->setThumbnailNoSignal(path, thumb);
+    }
+    // 更新进度条
+    int current = m_progressBar->value() + 1;
+    m_progressBar->setValue(current);
 }
 
 void ThumbnailListModel::clearThumbnails()
@@ -462,6 +466,15 @@ void ThumbnailGrid::setupUi()
 
     m_layout->addLayout(m_toolbar);
 
+    // ── 进度条（加载缩略图时可见，极窄）──────────────────
+    m_progressBar = new QProgressBar(this);
+    m_progressBar->setMaximumHeight(3);
+    m_progressBar->setTextVisible(false);
+    m_progressBar->setRange(0, 100);
+    m_progressBar->setValue(0);
+    m_progressBar->hide();
+    m_layout->addWidget(m_progressBar);
+
     // ── 缩略图列表视图 ──────────────────────────────────
     m_listView = new QListView(this);
     m_listView->setViewMode(QListView::IconMode);
@@ -568,21 +581,12 @@ void ThumbnailGrid::loadFolder(const QString &folderPath)
         .arg(imageFiles.size()).arg(subFolders.size()));
     emit folderLoaded(folderPath, imageFiles.size());
 
-    // 同步加载所有缩略图
-    QSize thumbSize(m_delegate->cellSize() - 40, m_delegate->cellSize() - 40);
-    int loaded = 0;
-    for (const QString &path : imageFiles) {
-        QPixmap thumb = ImageUtils::generateThumbnail(path, thumbSize);
-        if (!thumb.isNull()) {
-            m_model->setThumbnailNoSignal(path, thumb);
-            ++loaded;
-        }
+    // 异步加载缩略图（不阻塞 UI）
+    stopAsyncLoad();
+    m_model->clearThumbnails();
+    if (!imageFiles.isEmpty()) {
+        startAsyncLoad(imageFiles);
     }
-    // 完全重置 model 以强制 QListView 重建全部内部 item 索引
-    m_model->signalFullReset();
-    m_listView->viewport()->update();
-    LogManager::instance().debug("ThumbnailGrid",
-        QString("Sync loaded %1/%2 thumbnails").arg(loaded).arg(imageFiles.size()));
 }
 
 void ThumbnailGrid::startAsyncLoad(const QStringList &paths)
@@ -590,6 +594,11 @@ void ThumbnailGrid::startAsyncLoad(const QStringList &paths)
     m_loading.store(true);
     m_pendingPaths = paths;
     m_loadIndex = 0;
+
+    // 显示进度条
+    m_progressBar->setRange(0, paths.size());
+    m_progressBar->setValue(0);
+    m_progressBar->show();
 
     if (!m_throttleTimer->isActive()) {
         m_throttleTimer->start();
@@ -603,6 +612,7 @@ void ThumbnailGrid::stopAsyncLoad()
         m_throttleTimer->stop();
     }
     m_pendingPaths.clear();
+    m_progressBar->hide();
 }
 
 void ThumbnailGrid::onThrottledLoad()
@@ -618,11 +628,13 @@ void ThumbnailGrid::onThrottledLoad()
         QString path = m_pendingPaths[m_loadIndex];
         QSize thumbSize(m_delegate->cellSize() - 40, m_delegate->cellSize() - 40);
 
-        // 同步生成缩略图，直接设置到 model
-        QPixmap thumb = ImageUtils::generateThumbnail(path, thumbSize);
-        if (!thumb.isNull()) {
-            onThumbnailReady(path, thumb);
-        }
+        // 异步生成缩略图，不阻塞 UI
+        (void)QtConcurrent::run([this, path, thumbSize]() {
+            QPixmap thumb = ImageUtils::generateThumbnail(path, thumbSize);
+            QMetaObject::invokeMethod(this, [this, path, thumb]() {
+                onThumbnailReady(path, thumb);
+            }, Qt::QueuedConnection);
+        });
 
         ++m_loadIndex;
         ++processed;
@@ -631,10 +643,16 @@ void ThumbnailGrid::onThrottledLoad()
     if (m_loadIndex >= batchSize) {
         m_throttleTimer->stop();
         m_loading.store(false);
-        m_listView->viewport()->update();
-        LogManager::instance().debug("ThumbnailGrid",
-            QString("All %1 thumbnails loaded").arg(batchSize));
-        emit statusMessage(QString("%1 张缩略图加载完成").arg(batchSize));
+
+        // 所有缩略图任务已分发，延迟完全重置 model
+        QTimer::singleShot(100, this, [this]() {
+            m_model->signalFullReset();
+            m_listView->viewport()->update();
+            m_progressBar->hide();
+            LogManager::instance().debug("ThumbnailGrid",
+                QString("All %1 thumbnails dispatched").arg(m_pendingPaths.size()));
+            emit statusMessage(QString("%1 张缩略图加载完成").arg(m_pendingPaths.size()));
+        });
     }
 }
 

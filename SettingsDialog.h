@@ -120,6 +120,7 @@ private slots:
     void onCancelClicked();
     void onColorButtonClicked();
     void onCachePathBrowse();
+    void onClearCache();
 
 private:
     void setupUi();

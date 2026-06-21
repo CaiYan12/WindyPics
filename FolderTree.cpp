@@ -153,11 +153,7 @@ void FolderTree::setupUi()
     connect(m_refreshBtn, &QPushButton::clicked,
             this, &FolderTree::onRefreshClicked);
 
-    // 默认展开用户图片目录
-    QString picturesPath = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
-    if (!picturesPath.isEmpty()) {
-        setRootPath(picturesPath);
-    }
+    // 初始节点展开不由 FolderTree 决定，由 MainWindow::loadSettings 统一处理
 }
 
 void FolderTree::setRootPath(const QString &path)

@@ -13,6 +13,7 @@
 #include <QMenu>
 #include <QFileDialog>
 #include <QMessageBox>
+#include <QStandardPaths>
 #include <QInputDialog>
 #include <QDragEnterEvent>
 #include <QDropEvent>
@@ -1120,6 +1121,18 @@ void MainWindow::loadSettings()
         if (!lastFolder.isEmpty() && QDir(lastFolder).exists()) {
             QTimer::singleShot(200, this, [this, lastFolder]() {
                 onFolderSelected(lastFolder);
+            });
+            return;  // 已处理：不需要回退到 Pictures
+        }
+    }
+
+    // 回退：首次启动或上述条件均不满足时，加载系统图片目录
+    if (!s.value("General/startupFixedDir", false).toBool()) {
+        QString picturesPath = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
+        if (!picturesPath.isEmpty() && QDir(picturesPath).exists()) {
+            QTimer::singleShot(250, this, [this, picturesPath]() {
+                m_folderTree->setRootPath(picturesPath);
+                onFolderSelected(picturesPath);
             });
         }
     }
