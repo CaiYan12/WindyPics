@@ -1,0 +1,59 @@
+# ── 构建产物 ──────────────────────────────────────────────
+build/
+dist/
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.obj
+*.o
+
+# ── Qt 自动生成 ───────────────────────────────────────────
+*_autogen/
+mocs_compilation.cpp
+qrc_*.cpp
+ui_*.h
+
+# ── CMake ──────────────────────────────────────────────────
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+*.cmake
+!CMakeLists.txt
+
+# ── IDE / 编辑器 ───────────────────────────────────────────
+.vs/
+.vscode/.browse.*
+*.suo
+*.user
+*.sdf
+*.opensdf
+*.VC.opendb
+*.vcxproj*
+*.sln
+
+# ── 系统文件 ───────────────────────────────────────────────
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.swp
+*.swo
+*~
+
+# ── WorkBuddy 会话数据（保留 skills 目录）──────────────────
+.workbuddy/memory/
+!/.workbuddy/memory/
+.workbuddy/sessions/
+
+# ── 日志 ───────────────────────────────────────────────────
+*.log
+logs/
+
+# ── 压缩包 ─────────────────────────────────────────────────
+*.zip
+*.7z
+*.rar

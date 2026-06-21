@@ -1,0 +1,64 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="styles/light.qss">styles/light.qss</file>
+        <file alias="styles/dark.qss">styles/dark.qss</file>
+    </qresource>
+    <qresource prefix="/icons/dark">
+        <file alias="back.svg">icons/dark/back.svg</file>
+        <file alias="prev.svg">icons/dark/prev.svg</file>
+        <file alias="next.svg">icons/dark/next.svg</file>
+        <file alias="zoom_in.svg">icons/dark/zoom_in.svg</file>
+        <file alias="zoom_out.svg">icons/dark/zoom_out.svg</file>
+        <file alias="fit.svg">icons/dark/fit.svg</file>
+        <file alias="rotate_cw.svg">icons/dark/rotate_cw.svg</file>
+        <file alias="rotate_ccw.svg">icons/dark/rotate_ccw.svg</file>
+        <file alias="flip_h.svg">icons/dark/flip_h.svg</file>
+        <file alias="flip_v.svg">icons/dark/flip_v.svg</file>
+        <file alias="delete.svg">icons/dark/delete.svg</file>
+        <file alias="play.svg">icons/dark/play.svg</file>
+        <file alias="pause.svg">icons/dark/pause.svg</file>
+        <file alias="stop.svg">icons/dark/stop.svg</file>
+        <file alias="theme.svg">icons/dark/theme.svg</file>
+        <file alias="fullscreen.svg">icons/dark/fullscreen.svg</file>
+        <file alias="fullscreen_exit.svg">icons/dark/fullscreen_exit.svg</file>
+        <file alias="save.svg">icons/dark/save.svg</file>
+        <file alias="save_as.svg">icons/dark/save_as.svg</file>
+        <file alias="reset.svg">icons/dark/reset.svg</file>
+        <file alias="folder.svg">icons/dark/folder.svg</file>
+        <file alias="chevron_left.svg">icons/dark/chevron_left.svg</file>
+        <file alias="chevron_right.svg">icons/dark/chevron_right.svg</file>
+        <file alias="chevron_down.svg">icons/dark/chevron_down.svg</file>
+        <file alias="parent_dir.svg">icons/dark/parent_dir.svg</file>
+        <file alias="check.svg">icons/dark/check.svg</file>
+        <file alias="close.svg">icons/dark/close.svg</file>
+    </qresource>
+    <qresource prefix="/icons/light">
+        <file alias="back.svg">icons/light/back.svg</file>
+        <file alias="prev.svg">icons/light/prev.svg</file>
+        <file alias="next.svg">icons/light/next.svg</file>
+        <file alias="zoom_in.svg">icons/light/zoom_in.svg</file>
+        <file alias="zoom_out.svg">icons/light/zoom_out.svg</file>
+        <file alias="fit.svg">icons/light/fit.svg</file>
+        <file alias="rotate_cw.svg">icons/light/rotate_cw.svg</file>
+        <file alias="rotate_ccw.svg">icons/light/rotate_ccw.svg</file>
+        <file alias="flip_h.svg">icons/light/flip_h.svg</file>
+        <file alias="flip_v.svg">icons/light/flip_v.svg</file>
+        <file alias="delete.svg">icons/light/delete.svg</file>
+        <file alias="play.svg">icons/light/play.svg</file>
+        <file alias="pause.svg">icons/light/pause.svg</file>
+        <file alias="stop.svg">icons/light/stop.svg</file>
+        <file alias="theme.svg">icons/light/theme.svg</file>
+        <file alias="fullscreen.svg">icons/light/fullscreen.svg</file>
+        <file alias="fullscreen_exit.svg">icons/light/fullscreen_exit.svg</file>
+        <file alias="save.svg">icons/light/save.svg</file>
+        <file alias="save_as.svg">icons/light/save_as.svg</file>
+        <file alias="reset.svg">icons/light/reset.svg</file>
+        <file alias="folder.svg">icons/light/folder.svg</file>
+        <file alias="chevron_left.svg">icons/light/chevron_left.svg</file>
+        <file alias="chevron_right.svg">icons/light/chevron_right.svg</file>
+        <file alias="chevron_down.svg">icons/light/chevron_down.svg</file>
+        <file alias="parent_dir.svg">icons/light/parent_dir.svg</file>
+        <file alias="check.svg">icons/light/check.svg</file>
+        <file alias="close.svg">icons/light/close.svg</file>
+    </qresource>
+</RCC>

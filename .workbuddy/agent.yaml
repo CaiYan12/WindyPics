@@ -1,0 +1,5 @@
+# WindyPics Agent 配置
+# 自动加载项目级技能
+
+always_skills:
+  - qt-custom-widgets
