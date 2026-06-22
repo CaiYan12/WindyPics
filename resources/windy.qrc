@@ -2,6 +2,8 @@
     <qresource prefix="/">
         <file alias="styles/light.qss">styles/light.qss</file>
         <file alias="styles/dark.qss">styles/dark.qss</file>
+        <file alias="favicon.ico">icons/favicon.ico</file>
+        <file alias="favicon.svg">icons/favicon.svg</file>
     </qresource>
     <qresource prefix="/icons/dark">
         <file alias="back.svg">icons/dark/back.svg</file>

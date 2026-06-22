@@ -697,12 +697,14 @@ QPushButton#exifCloseBtn {
 
 QPushButton#exifCloseBtn:hover {
     background: rgba(255, 70, 70, 0.2);
+}
 
 /* ── 工具栏按钮选中态（幻灯片播放中高亮）─────────────── */
 QToolBar QToolButton:checked {
     background-color: rgba(79, 160, 232, 0.3);
     border: 1px solid rgba(79, 160, 232, 0.5);
     border-radius: 4px;
+}
 
 /* ── 工具栏图标着色 ──────────────────────────────────── */
 QToolBar QToolButton {

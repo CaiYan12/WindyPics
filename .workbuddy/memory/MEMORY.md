@@ -28,13 +28,16 @@ WindyPics/
 
 ### 方式一：PowerShell 一键构建（推荐）
 ```powershell
-.\build.ps1              # 默认构建
-.\build.ps1 clean        # 清理后构建
-.\build.ps1 rebuild      # 完全重建
+.\build.ps1              # 配置→编译→部署→封装
+.\build.ps1 run           # 全流程 + 启动
+.\build.ps1 clean        # 清理build/后重建
+.\build.ps1 rebuild      # 清理build/+dist/后完全重建
+.\build.ps1 dist          # 仅重新封装dist（不编译）
+.\build.ps1 configure     # 仅CMake配置
 ```
 
 ### 方式二：VSCode
-- Ctrl+Shift+B: 构建
+- Ctrl+Shift+B: 默认"Build & Run" = `build.ps1 run`（全流程一键）
 - F5: 构建 + 调试运行
 
 ### 方式三：手动 CMake
@@ -68,3 +71,19 @@ windeployqt build/WindyPics.exe
 - QSlider handle 裁剪 → QSlider 整体加 padding+min-height
 - 全局 eventFilter 用于 popup 外部点击关闭
 - CMakeLists.txt 设 CMAKE_EXPORT_COMPILE_COMMANDS=ON
+- **model guard 必须用 rowCount()**：加入文件夹后 rowCount > m_paths.size()，所有超过 member 的行被拒绝
+- **FolderTree 构造器不能自动 setRootPath**：setCurrentIndex 触发 clicked 信号抢占 loadSettings
+- **onFolderSelected 需同步 m_folderTree->setRootPath()**：否则左侧树不选中当前文件夹
+- **菜单 action 必须 connect**：setupMenuBar 中 m_openAction 容易漏（工具栏版本有连接）
+- 缩略图异步加载：QtConcurrent::run + 16ms throttle timer + signalFullReset 统一通知
+- **ThumbnailGrid 防陈旧回调**：m_loadGeneration 计数器，signalFullReset 前检查是否过期
+- **MainWindow 启动不硬编码 Pictures**：构造器中移除 QTimer::singleShot 加载，统一由 loadSettings 管理
+- **SlideshowManager shuffle**：初始 m_shufflePos = -1（advanceIndex 先 ++ 再使用，确保不掉首张）
+- **ImageViewer::resetTransform** 前必须调用 cleanupAnimations()，否则残留动画干扰新 pixmap
+- **旋转/翻转需跳过淡入淡出**：applyCurrentTransform(false)，仅 loadImage 时用 animate=true
+- **zoomToFit 每次更新 sceneRect**：m_scene->setSceneRect(m_pixmapItem->boundingRect())，旋转后宽高互换
+- **全屏状态同步**：MainWindow::onRequestFullScreen 中 m_imageViewer->setFullScreen(enter)
+- **主题切换需刷新所有 action 图标**：refreshAllIcons() + ImageViewer::refreshIcons()
+- **QSS 文件末尾规则必须有闭合 `}`**：缺失会导致相邻规则被吞并
+- **应用图标**：favicon.ico 通过 QRC + .rc 双重嵌入，app.setWindowIcon(":/favicon.ico")
+- **dist 封装**：build.ps1 v2.0 自动 windeployqt → copy → 清理 .ilk/.pdb/.exp/.lib

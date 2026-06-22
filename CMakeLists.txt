@@ -88,6 +88,9 @@ if(WIN32)
     target_compile_definitions(${PROJECT_NAME} PRIVATE
         QT_DISABLE_DEPRECATED_BEFORE=0x060000
     )
+
+    # 嵌入 .ico 到 exe（使文件资源管理器显示图标）
+    target_sources(${PROJECT_NAME} PRIVATE resources/windy.rc)
 endif()
 
 # ── 编译选项 ──────────────────────────────────────────

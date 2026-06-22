@@ -66,12 +66,14 @@ public:
 
     // ── 全屏 ────────────────────────────────────────────
     void toggleFullScreen();
+    void setFullScreen(bool full) { m_isFullScreen = full; }
     bool isFullScreen() const { return m_isFullScreen; }
 
     // ── 外观 ────────────────────────────────────────────
     void setBackgroundColor(const QColor &color);
     void saveCurrentImage();
     void saveCurrentImageAs();
+    void refreshIcons();      // 主题切换后重设内部工具栏图标
 
     // ── 动画清理 ────────────────────────────────────────
     void cleanupAnimations();
@@ -108,7 +110,7 @@ private:
     void setupToolbar();
     void connectActions();
     void updateToolbarState();
-    void applyCurrentTransform();
+    void applyCurrentTransform(bool animate = true);
     void startFadeTransition(const QPixmap &newPixmap);
     bool confirmDiscardChanges();
 

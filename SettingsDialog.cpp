@@ -61,7 +61,6 @@ SpinEdit::SpinEdit(QWidget *parent)
     connect(m_btnUp, &QPushButton::clicked, this, &SpinEdit::onUp);
     connect(m_btnDown, &QPushButton::clicked, this, &SpinEdit::onDown);
 
-    m_edit->installEventFilter(this);
     updateText();
 }
 

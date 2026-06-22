@@ -238,6 +238,7 @@ private:
     QString          m_currentFolder;
     std::atomic<bool> m_loading{false};
     int              m_loadIndex = 0;
+    int              m_loadGeneration = 0;  // 防陈旧回调
 
     // ── 后台线程 ────────────────────────────────────────
     QThread         *m_workerThread = nullptr;

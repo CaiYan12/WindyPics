@@ -54,7 +54,7 @@ void SlideshowManager::setShuffle(bool enabled)
         }
         std::shuffle(m_shuffledIndices.begin(), m_shuffledIndices.end(),
                      std::mt19937(std::random_device{}()));
-        m_shufflePos = 0;
+        m_shufflePos = -1;  // advanceIndex 总是 ++ 后使用，初始 -1 确保从 0 开始
     }
 }
 
@@ -187,15 +187,14 @@ void SlideshowManager::advanceIndex()
                 m_shuffledIndices.append(i);
             std::shuffle(m_shuffledIndices.begin(), m_shuffledIndices.end(),
                          std::mt19937(std::random_device{}()));
+            m_shufflePos = -1;  // 下方 ++ 后变成 0
+        }
+        m_shufflePos++;
+        if (m_shufflePos >= m_shuffledIndices.size()) {
+            // 循环重新洗牌
+            std::shuffle(m_shuffledIndices.begin(), m_shuffledIndices.end(),
+                         std::mt19937(std::random_device{}()));
             m_shufflePos = 0;
-        } else {
-            m_shufflePos++;
-            if (m_shufflePos >= m_shuffledIndices.size()) {
-                // 循环重新洗牌
-                std::shuffle(m_shuffledIndices.begin(), m_shuffledIndices.end(),
-                             std::mt19937(std::random_device{}()));
-                m_shufflePos = 0;
-            }
         }
         m_currentIndex = m_shuffledIndices[m_shufflePos];
     } else {

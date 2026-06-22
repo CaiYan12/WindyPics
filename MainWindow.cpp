@@ -65,14 +65,8 @@ MainWindow::MainWindow(bool debugMode, QWidget *parent)
     switchToBrowseMode();
     m_centralStack->setCurrentWidget(m_placeholderWidget);
 
-    // 自动打开用户的图片目录
-    QString picturesPath = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
-    if (!picturesPath.isEmpty() && QDir(picturesPath).exists()) {
-        QTimer::singleShot(100, this, [this, picturesPath]() {
-            m_folderTree->setRootPath(picturesPath);
-            onFolderSelected(picturesPath);
-        });
-    }
+    // 启动时的目录加载由 loadSettings() 统一处理，
+    // 避免与 loadSettings 中的回退/恢复逻辑产生双重加载。
 }
 
 MainWindow::~MainWindow()
@@ -221,6 +215,7 @@ void MainWindow::setupMenuBar()
     m_openAction = fileMenu->addAction(
         ThemeManager::themedIcon("folder"), "打开文件夹(&O)...");
     m_openAction->setShortcut(QKeySequence("Ctrl+O"));
+    connect(m_openAction, &QAction::triggered, this, &MainWindow::onOpenFolder);
 
     QAction *parentDirAction = fileMenu->addAction("返回上级目录(&U)");
     parentDirAction->setShortcut(QKeySequence("Ctrl+Up"));
@@ -548,7 +543,7 @@ void MainWindow::connectSignals()
     // ── 主题 ────────────────────────────────────────────
     connect(&ThemeManager::instance(), &ThemeManager::themeChanged,
             this, [this](AppTheme) {
-                // 主题改变时，QSS 已经重新应用，无需额外处理
+                refreshAllIcons();
                 onStatusMessage("主题已切换");
             });
 
@@ -602,6 +597,9 @@ void MainWindow::onFolderSelected(const QString &path)
     if (m_isViewerMode) {
         onBackToBrowse();
     }
+
+    // 同步文件夹树选中项
+    m_folderTree->setRootPath(path);
 
     m_progressBar->setVisible(true);
     m_thumbnailGrid->loadFolder(path);
@@ -701,6 +699,7 @@ void MainWindow::onImageChanged(const QString &path, int index, int total)
 void MainWindow::onRequestFullScreen(bool enter)
 {
     m_isFullScreen = enter;
+    m_imageViewer->setFullScreen(enter);  // 同步查看器全屏状态，保证双击正确切换
 
     if (enter) {
         // 隐藏菜单栏、工具栏、状态栏和 Docks
@@ -1131,7 +1130,6 @@ void MainWindow::loadSettings()
         QString picturesPath = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
         if (!picturesPath.isEmpty() && QDir(picturesPath).exists()) {
             QTimer::singleShot(250, this, [this, picturesPath]() {
-                m_folderTree->setRootPath(picturesPath);
                 onFolderSelected(picturesPath);
             });
         }
@@ -1188,4 +1186,50 @@ void MainWindow::applySettings()
     m_imageViewer->setBackgroundColor(bgColor);
 
     LogManager::instance().info("MainWindow", "Settings applied (live update)");
+}
+
+void MainWindow::refreshAllIcons()
+{
+    // ── 菜单动作 ────────────────────────────────────────
+    m_openAction->setIcon(ThemeManager::themedIcon("folder"));
+    m_deleteAction->setIcon(ThemeManager::themedIcon("delete"));
+    m_slideshowAction->setIcon(ThemeManager::themedIcon("play"));
+    m_themeAction->setIcon(ThemeManager::themedIcon("theme"));
+
+    // ── 主工具栏 ────────────────────────────────────────
+    // 前两个内联创建的 toolbar action（无成员变量）：通过文本定位
+    for (QAction *act : m_mainToolBar->actions()) {
+        if (!act) continue;
+        QString text = act->text();
+        if (text == "打开文件夹") {
+            act->setIcon(ThemeManager::themedIcon("folder"));
+        } else if (text == "上级目录") {
+            act->setIcon(ThemeManager::themedIcon("parent_dir"));
+        }
+    }
+
+    // 有成员变量的工具栏动作
+    m_backAction->setIcon(ThemeManager::themedIcon("back"));
+    m_prevAction->setIcon(ThemeManager::themedIcon("prev"));
+    m_nextAction->setIcon(ThemeManager::themedIcon("next"));
+    m_zoomInAction->setIcon(ThemeManager::themedIcon("zoom_in"));
+    m_zoomOutAction->setIcon(ThemeManager::themedIcon("zoom_out"));
+    m_fitAction->setIcon(ThemeManager::themedIcon("fit"));
+    m_rotCwAction->setIcon(ThemeManager::themedIcon("rotate_cw"));
+    m_rotCcwAction->setIcon(ThemeManager::themedIcon("rotate_ccw"));
+    m_fullScreenAction->setIcon(ThemeManager::themedIcon("fullscreen"));
+
+    if (m_slideshow->state() == SlideshowManager::State::Playing) {
+        m_slideshowAction->setIcon(ThemeManager::themedIcon("pause"));
+    }
+
+    // ── 幻灯片工具栏 ────────────────────────────────────
+    m_ssPlayAction->setIcon(ThemeManager::themedIcon("play"));
+    m_ssStopAction->setIcon(ThemeManager::themedIcon("stop"));
+
+    // ── EXIF 面板按钮 ────────────────────────────────────
+    m_exifToggleBtn->setIcon(ThemeManager::themedIcon("chevron_left"));
+
+    // ── 查看器内部工具栏 ────────────────────────────────
+    m_imageViewer->refreshIcons();
 }

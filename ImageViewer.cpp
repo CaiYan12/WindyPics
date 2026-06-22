@@ -264,7 +264,7 @@ void ImageViewer::setImageList(const QStringList &paths)
     m_currentIndex = paths.indexOf(m_currentPath);
 }
 
-void ImageViewer::applyCurrentTransform()
+void ImageViewer::applyCurrentTransform(bool animate)
 {
     if (m_originalImage.isNull()) {
         m_pixmapItem->setPixmap(m_placeholderPixmap);
@@ -286,7 +286,14 @@ void ImageViewer::applyCurrentTransform()
     }
 
     QPixmap pixmap = QPixmap::fromImage(m_transformedImage);
-    startFadeTransition(pixmap);
+    if (animate) {
+        startFadeTransition(pixmap);
+    } else {
+        // 旋转/翻转时直接替换，不淡入淡出
+        cleanupAnimations();
+        m_pixmapItem->setPixmap(pixmap);
+        m_pixmapItem->setOpacity(1.0);
+    }
 
     updateToolbarState();
     emit transformChanged(m_rotation, m_hFlipped, m_vFlipped);
@@ -434,6 +441,8 @@ void ImageViewer::setBackgroundColor(const QColor &color)
 
 void ImageViewer::zoomToFit()
 {
+    // 基于当前 pixmap 实际尺寸更新场景包围盒，确保旋转/翻转后居中
+    m_scene->setSceneRect(m_pixmapItem->boundingRect());
     m_view->fitInView(m_scene->sceneRect(), Qt::KeepAspectRatio);
     m_zoomLevel = m_view->transform().m11();
     updateToolbarState();
@@ -455,7 +464,7 @@ void ImageViewer::rotateClockwise()
     m_rotation = std::fmod(m_rotation + 90.0, 360.0);
     if (m_rotation < 0) m_rotation += 360.0;
     m_hasUnsavedChanges = true;
-    applyCurrentTransform();
+    applyCurrentTransform(false);  // 旋转不淡入淡出
     zoomToFit();
 }
 
@@ -464,7 +473,7 @@ void ImageViewer::rotateCounterClockwise()
     m_rotation = std::fmod(m_rotation - 90.0, 360.0);
     if (m_rotation < 0) m_rotation += 360.0;
     m_hasUnsavedChanges = true;
-    applyCurrentTransform();
+    applyCurrentTransform(false);  // 旋转不淡入淡出
     zoomToFit();
 }
 
@@ -472,18 +481,21 @@ void ImageViewer::flipHorizontal()
 {
     m_hFlipped = !m_hFlipped;
     m_hasUnsavedChanges = true;
-    applyCurrentTransform();
+    applyCurrentTransform(false);  // 翻转不淡入淡出
 }
 
 void ImageViewer::flipVertical()
 {
     m_vFlipped = !m_vFlipped;
     m_hasUnsavedChanges = true;
-    applyCurrentTransform();
+    applyCurrentTransform(false);  // 翻转不淡入淡出
 }
 
 void ImageViewer::resetTransform()
 {
+    // 停止并清理所有动画，防止残留回调
+    cleanupAnimations();
+
     m_rotation = 0.0;
     m_hFlipped = false;
     m_vFlipped = false;
@@ -566,6 +578,12 @@ bool ImageViewer::eventFilter(QObject *obj, QEvent *event)
         }
     }
 
+    // 双击图片查看区域 → 切换全屏
+    if (obj == m_view->viewport() && event->type() == QEvent::MouseButtonDblClick) {
+        toggleFullScreen();
+        return true;
+    }
+
     // 文件夹标签双击 → 发送信号打开目录
     if (obj == m_folderLabel && event->type() == QEvent::MouseButtonDblClick) {
         if (!m_currentPath.isEmpty()) {
@@ -636,6 +654,23 @@ void ImageViewer::updateToolbarState()
 {
     m_prevAction->setEnabled(hasPrev() || m_imageList.size() > 1);
     m_nextAction->setEnabled(hasNext() || m_imageList.size() > 1);
+}
+
+void ImageViewer::refreshIcons()
+{
+    m_prevAction->setIcon(ThemeManager::themedIcon("prev"));
+    m_nextAction->setIcon(ThemeManager::themedIcon("next"));
+    m_zoomInAction->setIcon(ThemeManager::themedIcon("zoom_in"));
+    m_zoomOutAction->setIcon(ThemeManager::themedIcon("zoom_out"));
+    m_fitAction->setIcon(ThemeManager::themedIcon("fit"));
+    m_rotCwAction->setIcon(ThemeManager::themedIcon("rotate_cw"));
+    m_rotCcwAction->setIcon(ThemeManager::themedIcon("rotate_ccw"));
+    m_flipHAction->setIcon(ThemeManager::themedIcon("flip_h"));
+    m_flipVAction->setIcon(ThemeManager::themedIcon("flip_v"));
+    m_resetAction->setIcon(ThemeManager::themedIcon("reset"));
+    m_fullScreenAction->setIcon(ThemeManager::themedIcon("fullscreen"));
+    m_saveAction->setIcon(ThemeManager::themedIcon("save"));
+    m_saveAsAction->setIcon(ThemeManager::themedIcon("save_as"));
 }
 
 // ═════════════════════════════════════════════════════════

@@ -105,6 +105,7 @@ private:
     // ── 模式切换 ────────────────────────────────────────
     void switchToBrowseMode();
     void switchToViewerMode();
+    void refreshAllIcons();   // 主题切换后重设所有图标
 
     // ── 文件操作实现 ────────────────────────────────────
     bool moveToTrash(const QString &filePath);

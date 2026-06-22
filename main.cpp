@@ -34,6 +34,9 @@ int main(int argc, char *argv[])
     app.setOrganizationName("WindyPics");
     app.setOrganizationDomain("windypics.local");
 
+    // ── 应用图标 ────────────────────────────────────────────
+    app.setWindowIcon(QIcon(":/favicon.ico"));
+
     // ── 命令行参数 ──────────────────────────────────────────
     QCommandLineParser parser;
     parser.setApplicationDescription("WindyPics - 相册图片查看器");

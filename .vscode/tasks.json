@@ -157,6 +157,23 @@
             "problemMatcher": [
                 "$gcc"
             ]
+        },
+        {
+            "label": "Package dist (No Build)",
+            "type": "shell",
+            "command": "pwsh.exe",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy", "Bypass",
+                "-File", "${workspaceFolder}\\build.ps1",
+                "dist"
+            ],
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": false
+            }
         }
     ]
 }

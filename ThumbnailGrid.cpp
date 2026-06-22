@@ -594,6 +594,7 @@ void ThumbnailGrid::startAsyncLoad(const QStringList &paths)
     m_loading.store(true);
     m_pendingPaths = paths;
     m_loadIndex = 0;
+    m_loadGeneration++;  // 此批次的下标，防止陈旧回调
 
     // 显示进度条
     m_progressBar->setRange(0, paths.size());
@@ -645,7 +646,10 @@ void ThumbnailGrid::onThrottledLoad()
         m_loading.store(false);
 
         // 所有缩略图任务已分发，延迟完全重置 model
-        QTimer::singleShot(100, this, [this]() {
+        int gen = m_loadGeneration;  // 捕获当前批次下标
+        QTimer::singleShot(100, this, [this, gen]() {
+            if (gen != m_loadGeneration)
+                return;  // 批次已过期，跳过重置
             m_model->signalFullReset();
             m_listView->viewport()->update();
             m_progressBar->hide();

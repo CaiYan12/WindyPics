@@ -1,5 +1,52 @@
 # WindyPics Agent 配置
-# 自动加载项目级技能
+# 自动加载项目级技能和上下文
 
 always_skills:
   - qt-custom-widgets
+
+# ── 构建 ──────────────────────────────────────────────
+build:
+  script: build.ps1           # PowerShell 一站式：检测Qt6→CMake→编译→windeployqt→dist封装
+  actions: [build, clean, rebuild, configure, dist, run]
+  output: dist/WindyPics/WindyPics.exe
+  icon: resources/icons/favicon.ico  # 已嵌入 exe (.rc + QRC)
+
+# ── VSCode 快捷键 ────────────────────────────────────
+vscode:
+  ctrl_shift_b: "Build & Run WindyPics" → build.ps1 run (全流程+启动)
+  f5: 调试运行
+
+# ── 核心架构 ──────────────────────────────────────────
+architecture:
+  main: main.cpp → MainWindow (QMainWindow, QStackedWidget 三页切换)
+  panels:
+    - FolderTree: QTreeView + QFileSystemModel + FolderFilterProxyModel
+    - ThumbnailGrid: QListView + ThumbnailListModel + ThumbnailDelegate (异步缩略图)
+    - ImageViewer: QGraphicsView + QGraphicsPixmapItem (淡入淡出, 旋转, 翻转, 缩放)
+    - ExifPanel: QTableWidget + 内联 JPEG EXIF 解析器
+    - SlideshowManager: QTimer 驱动, 支持 shuffle
+    - LogPanel: 分级日志 (仅 -debug 模式)
+    - SettingsDialog: 6页设置, ComboEdit/SpinEdit 自绘
+  themes:
+    - ThemeManager 单例, dark.qss / light.qss
+    - SVG 图标: /icons/dark/ 和 /icons/light/ 两组, themedIcon() 根据主题返回
+    - 主题切换: 重载 QSS + refreshAllIcons() 刷新所有 QAction 图标
+
+# ── 自绘 UI 元件 ──────────────────────────────────────
+custom_widgets:
+  ComboEdit: QWidget(frame) + QLabel(text) + QLabel(▼) + QListWidget(popup, Popup|FramelessWindowHint)
+  SpinEdit: QLineEdit + QPushButton(▲) + QPushButton(▼)
+  rule: 用 objectName 匹配 QSS, 不写内联 styleSheet
+
+# ── 关键规则速查 ──────────────────────────────────────
+rules:
+  - "model guard 必须用 rowCount()：m_paths.size() 不含文件夹行"
+  - "FolderTree 构造器不能自动 setRootPath → 抢占 loadSettings 信号"
+  - "onFolderSelected() 需同步 m_folderTree->setRootPath()"
+  - "ImageViewer::resetTransform 前必须 cleanupAnimations()"
+  - "SlideshowManager shuffle: m_shufflePos 初始 = -1"
+  - "ThumbnailGrid 防陈旧: m_loadGeneration 计数器 + 过期跳过"
+  - "applyCurrentTransform(false) 用于旋转/翻转跳过淡入淡出"
+  - "zoomToFit 每次需 m_scene->setSceneRect(m_pixmapItem->boundingRect())"
+  - "QSS 文件末尾规则必须有闭合 `}`"
+  - "全屏状态: MainWindow 通过 m_imageViewer->setFullScreen() 同步"
